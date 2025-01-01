@@ -1,0 +1,52 @@
+# ==== core model params ====
+model:
+  n_agents: 500
+  m_dimensions: 16         # number of available piece of information
+  alpha: 0.2               # susceptibility to influence
+  beta: 5.0                # rationality parameter
+  epsilon: 0.1             # probability of no feedback
+  gamma: -1.0               # value used when no feedback
+  sigma: auto              # default 1/(10*m_dimensions); numeric to override
+  timesteps: auto          # default m_dimensions*500000; numeric to override
+
+  # Initial state distribution parameters for Beta on [0,1] then mapped to [-1,1]
+  init_beta:
+    alpha: 5.0
+    beta: 5.0
+
+# ==== network options ====
+network:
+  kind: WS
+  ws:
+    k: 6
+    p: 0.2
+  library_path: networks/ws_library.npz   # optional pre-generated library
+
+# ==== recording & outputs ====
+recording:
+  save_history: false           # Set false, unless raw state vector data required.
+  snapshot_every: 1000          # step interval for snapshots
+  save_initial_state: true      # save t=0 (initial state)
+  # Moving average window in cycles (recommended: 10*m)
+  ma_window_cycles: auto        # 'auto' → 10*m; or integer cycles
+  # Moving average series controls
+  ma_series: final              # {none|final|downsampled|full}
+  ma_downsample_every: 1       # record every d-th cycle if ma_series=downsampled
+  mu_series: false              # record population mean per cycle
+  outdir: results/
+  float_dtype: float32
+  metrics_chunk_rows: 20000000    # steps per kernel batch (memory/perf tuning)
+
+# ==== sweeps ====
+sweep:
+  # Format: <parameter>: [val_1, val_2, ...]
+  m_dimensions: [2,4,8,16]
+  epsilon: [0.5]
+  gamma: [0.0]
+
+# ==== execution ====
+run:
+  repeats: 100                    # independent replicates per grid point
+  n_workers: 8                  # processes; increase for parallel
+  master_seed: 1234             # number for deterministic sweeps, or 'auto'
+  disable_cache: false          # if true: bypass WS library and use a temp Numba cache
